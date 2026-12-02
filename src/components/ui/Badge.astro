@@ -1,0 +1,36 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { IconName } from '../../lib/icons';
+import {
+  badgeClass,
+  badgeIcon,
+  type BadgeSize,
+  type BadgeTone,
+} from '../../lib/ui/badge';
+import Icon from './Icon.astro';
+
+interface Props extends Omit<HTMLAttributes<'span'>, 'class'> {
+  tone?: BadgeTone;
+  size?: BadgeSize;
+  icon?: IconName | false;
+  class?: string;
+}
+
+const {
+  tone = 'neutral',
+  size = 'md',
+  icon,
+  class: className,
+  ...attributes
+} = Astro.props;
+
+const resolvedIcon = badgeIcon(tone, icon);
+const classes = [badgeClass({ tone, size }), className]
+  .filter(Boolean)
+  .join(' ');
+---
+
+<span {...attributes} class={classes}>
+  {resolvedIcon && <Icon name={resolvedIcon} size="sm" />}
+  <slot />
+</span>

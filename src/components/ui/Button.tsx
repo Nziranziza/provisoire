@@ -32,19 +32,19 @@ type Props = SharedProps &
   > &
   (
     | {
-        href: string;
-        rel?: string;
-        target?: string;
-        download?: boolean | string;
-        type?: never;
-      }
+      href: string;
+      rel?: string;
+      target?: string;
+      download?: boolean | string;
+      type?: never;
+    }
     | {
-        href?: undefined;
-        type?: ButtonType;
-        name?: string;
-        value?: string | number;
-        form?: string;
-      }
+      href?: undefined;
+      type?: ButtonType;
+      name?: string;
+      value?: string | number;
+      form?: string;
+    }
   );
 
 export function Button({
