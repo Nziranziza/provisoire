@@ -1,0 +1,54 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import {
+  cardClass,
+  type CardAccent,
+  type CardAs,
+  type CardPadding,
+  type CardVariant,
+} from '../../lib/ui/card';
+
+interface OwnProps {
+  variant?: CardVariant;
+  padding?: CardPadding;
+  accent?: CardAccent;
+  class?: string;
+}
+
+export type Props = OwnProps &
+  (
+    | ({ as?: 'div' } & Omit<HTMLAttributes<'div'>, keyof OwnProps | 'class'>)
+    | ({ as: 'article' } & Omit<
+        HTMLAttributes<'article'>,
+        keyof OwnProps | 'class'
+      >)
+    | ({ as: 'section' } & Omit<
+        HTMLAttributes<'section'>,
+        keyof OwnProps | 'class'
+      >)
+    | ({ as: 'li' } & Omit<HTMLAttributes<'li'>, keyof OwnProps | 'class'>)
+    | ({ as: 'a' } & Omit<HTMLAttributes<'a'>, keyof OwnProps | 'class'>)
+  );
+
+const {
+  as = 'div',
+  variant = 'raised',
+  padding = 'md',
+  accent,
+  class: className,
+  ...attributes
+} = Astro.props;
+
+const Tag: CardAs = as;
+const classes = [
+  Tag === 'a' ? 'block no-underline' : undefined,
+  cardClass({ variant, padding, accent }),
+  className,
+]
+  .filter(Boolean)
+  .join(' ');
+---
+
+<Tag {...attributes} class={classes}>
+  <slot />
+</Tag>
