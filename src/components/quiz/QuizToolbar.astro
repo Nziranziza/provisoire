@@ -1,6 +1,8 @@
 ---
 import type { Lang } from '../../lib/quiz';
+import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
+import Input from '../ui/Input.astro';
 
 interface Props {
   pageSize: number;
@@ -63,37 +65,32 @@ const clearLabels: Record<Lang, string> = {
     <label class="sr-only" for={`question-search-input-${lang}`}>
       {searchLabels[lang]}
     </label>
-    <div
-      class="relative flex max-w-lg items-stretch overflow-hidden rounded-full border-2 border-slate-900 bg-white transition-shadow focus-within:ring-2 focus-within:ring-blue-600 focus-within:ring-offset-1"
+
+    <Input
+      id={`question-search-input-${lang}`}
+      type="text"
+      inputmode="search"
+      enterkeyhint="search"
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="off"
+      spellcheck="false"
+      placeholder={placeholders[lang]}
+      wrapperClass="max-w-lg"
+      icon="search"
+      errorId={`question-search-error-${lang}`}
+      data-question-search-input
+      role="combobox"
+      aria-expanded="false"
+      aria-autocomplete="list"
+      aria-controls={`question-search-results-list-${lang}`}
+      aria-haspopup="listbox"
     >
-      <span class="pointer-events-none flex items-center pl-3.5 text-slate-400">
-        <Icon name="search" size="sm" />
-      </span>
-
-      <input
-        id={`question-search-input-${lang}`}
-        type="text"
-        inputmode="search"
-        enterkeyhint="search"
-        autocomplete="off"
-        autocorrect="off"
-        autocapitalize="off"
-        spellcheck="false"
-        placeholder={placeholders[lang]}
-        class="min-w-0 flex-1 border-0 bg-transparent py-2 pr-2 pl-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400"
-        data-question-search-input
-        role="combobox"
-        aria-expanded="false"
-        aria-autocomplete="list"
-        aria-controls={`question-search-results-list-${lang}`}
-        aria-haspopup="listbox"
-      />
-
-      <div class="flex items-center gap-1 pr-1">
+      <div slot="trailing" class="flex items-center gap-1 pr-1">
         <!-- Clear button (hidden by default until input has text) -->
         <button
           type="button"
-          class="hidden rounded-full p-1 text-slate-400 transition hover:bg-stone-100 hover:text-slate-700"
+          class="text-fg-muted hover:bg-surface-sunken hover:text-fg hidden rounded-sm p-1.5 transition-colors"
           data-question-search-clear
           aria-label={clearLabels[lang]}
         >
@@ -102,52 +99,56 @@ const clearLabels: Record<Lang, string> = {
 
         <!-- Loading spinner -->
         <span
-          class="hidden px-1.5 text-blue-600"
+          class="text-brand hidden px-1.5"
           data-question-search-loading
           aria-hidden="true"
         >
           <Icon name="loader" size="sm" class="animate-spin" />
         </span>
+
+        <!-- Search Submit Button -->
+        <Button
+          type="submit"
+          size="sm"
+          variant="primary"
+          iconStart="search"
+          class="focus-visible:ring-focus focus-visible:outline-none!"
+          aria-label={buttonLabels[lang]}
+          data-question-search-submit
+        >
+          {buttonLabels[lang]}
+        </Button>
       </div>
 
-      <!-- Search Submit Button -->
-      <button
-        type="submit"
-        class="flex items-center justify-center gap-1.5 border-l-2 border-slate-900 bg-slate-900 px-4 text-xs font-bold text-white transition hover:bg-slate-700 active:bg-slate-800"
-        aria-label={buttonLabels[lang]}
-        data-question-search-submit
+      <p
+        slot="error"
+        id={`question-search-error-${lang}`}
+        class="text-body-sm text-danger hidden"
+        data-question-search-error
+        aria-live="polite"
       >
-        <Icon name="search" size="sm" />
-        <span>{buttonLabels[lang]}</span>
-      </button>
-    </div>
+      </p>
+    </Input>
 
     <!-- Dropdown Results Container -->
     <div
       id={`question-search-results-list-${lang}`}
-      class="absolute top-full left-0 z-50 mt-2 hidden max-h-[28rem] w-full max-w-lg overflow-hidden rounded-2xl border-2 border-slate-900 bg-white shadow-2xl"
+      class="border-border-subtle bg-surface-raised absolute top-full left-0 z-50 mt-2 hidden max-h-[28rem] w-full max-w-lg overflow-hidden rounded-lg border shadow-md"
       data-question-search-results
       role="listbox"
       tabindex="-1"
     >
       <!-- Injected dynamically by quiz-client.ts -->
     </div>
-
-    <p
-      class="hidden text-sm font-semibold text-red-600"
-      data-question-search-error
-      aria-live="polite"
-    >
-    </p>
   </form>
 
   <div
-    class="rounded-full bg-stone-100 px-3 py-2 text-sm font-semibold text-slate-700"
+    class="bg-surface-sunken text-body-sm text-fg-muted rounded-md px-3 py-2 font-medium tabular-nums"
   >
     Page <span data-page-current>{page}</span> of <span data-page-total
       >{totalPages}</span
     >
-    <span class="text-slate-400"> · </span>
+    <span aria-hidden="true"> · </span>
     {
       showVisible ? (
         <>
