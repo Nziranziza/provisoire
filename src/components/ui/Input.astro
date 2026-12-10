@@ -1,0 +1,97 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { IconName } from '../../lib/icons';
+import {
+  inputControlClass,
+  inputErrorClass,
+  inputWrapperClass,
+  type InputSurface,
+} from '../../lib/ui/input';
+import Icon from './Icon.astro';
+
+export interface Props extends Omit<HTMLAttributes<'input'>, 'class' | 'size'> {
+  surface?: InputSurface;
+  icon?: IconName;
+  error?: string;
+  errorId?: string;
+  invalid?: boolean;
+  wrapperClass?: string;
+  class?: string;
+}
+
+const {
+  id,
+  surface = 'raised',
+  icon,
+  error,
+  errorId,
+  invalid = false,
+  wrapperClass,
+  class: className,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
+  ...attributes
+} = Astro.props;
+
+const hasLeading = Astro.slots.has('leading') || Boolean(icon);
+const hasErrorSlot = Astro.slots.has('error');
+const hasErrorText = typeof error === 'string' && error.trim().length > 0;
+const isInvalid =
+  invalid || hasErrorText || ariaInvalid === 'true' || ariaInvalid === true;
+const resolvedErrorId =
+  errorId ??
+  (hasErrorText
+    ? id
+      ? `${id}-error`
+      : `input-error-${crypto.randomUUID().slice(0, 8)}`
+    : undefined);
+const describedBy =
+  [ariaDescribedBy, resolvedErrorId].filter(Boolean).join(' ') || undefined;
+
+const wrapperClasses = [
+  inputWrapperClass({ surface, invalid: isInvalid }),
+  wrapperClass,
+]
+  .filter(Boolean)
+  .join(' ');
+
+const controlClasses = [inputControlClass({ hasLeading }), className]
+  .filter(Boolean)
+  .join(' ');
+---
+
+<div class={wrapperClasses}>
+  {
+    hasLeading && (
+      <span class="text-fg-subtle pointer-events-none flex items-center pl-3.5">
+        {Astro.slots.has('leading') ? (
+          <slot name="leading" />
+        ) : (
+          icon && <Icon name={icon} size="sm" />
+        )}
+      </span>
+    )
+  }
+
+  <input
+    {...attributes}
+    id={id}
+    class={controlClasses}
+    aria-describedby={describedBy}
+    aria-invalid={ariaInvalid ?? (isInvalid ? 'true' : undefined)}
+  />
+
+  {Astro.slots.has('trailing') && <slot name="trailing" />}
+</div>
+
+{
+  hasErrorSlot ? (
+    <slot name="error" />
+  ) : (
+    hasErrorText && (
+      <p id={resolvedErrorId} class={inputErrorClass()} aria-live="polite">
+        {error}
+      </p>
+    )
+  )
+}
