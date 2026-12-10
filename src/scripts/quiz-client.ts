@@ -299,9 +299,9 @@ function initQuiz(root: HTMLElement) {
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
   let searchRequestId = 0;
 
-  function setSearchError(message: string) {
+  function setSearchError(message: string, isValidationError = true) {
     if (searchInput) {
-      if (message) {
+      if (message && isValidationError) {
         searchInput.setAttribute('aria-invalid', 'true');
       } else {
         searchInput.removeAttribute('aria-invalid');
@@ -534,7 +534,7 @@ function initQuiz(root: HTMLElement) {
           goToQuestionNumber(trimmed);
           return;
         }
-        setSearchError(i18n.indexUnavailable);
+        setSearchError(i18n.indexUnavailable, false);
         renderResults(trimmed, []);
         return;
       }
@@ -546,7 +546,7 @@ function initQuiz(root: HTMLElement) {
     } catch {
       if (requestId !== searchRequestId) return;
       setLoading(false);
-      setSearchError(i18n.indexUnavailable);
+      setSearchError(i18n.indexUnavailable, false);
       renderResults(trimmed, []);
     }
   }

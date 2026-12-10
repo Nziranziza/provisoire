@@ -20,7 +20,7 @@ export function inputWrapperClass({
   invalid = false,
 }: InputWrapperOptions = {}): string {
   return [
-    'relative flex min-h-11 items-stretch overflow-hidden rounded-md border transition-shadow focus-within:ring-focus has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 has-[[aria-invalid=true]]:border-danger',
+    'relative flex min-h-11 items-stretch overflow-hidden rounded-md border transition-shadow focus-within:ring-focus focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-transparent has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 has-[[aria-invalid=true]]:border-danger',
     surfaceClasses[surface],
     invalid ? 'border-danger' : 'border-border-control',
   ]
