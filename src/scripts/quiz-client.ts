@@ -1,3 +1,4 @@
+import { icons } from '../lib/icons';
 import type { Lang } from '../lib/quiz';
 import { questionHref } from '../lib/quiz';
 import type {
@@ -128,6 +129,18 @@ async function fetchTokenIndex(lang: Lang): Promise<ClientTokenIndex | null> {
 
   pendingFetches[lang] = fetchPromise;
   return fetchPromise;
+}
+
+function iconSvg(name: 'arrow-up' | 'arrow-down'): string {
+  const inner = icons[name]
+    .map(([tag, attrs]) => {
+      const attrStr = Object.entries(attrs)
+        .map(([k, v]) => `${k}="${v}"`)
+        .join(' ');
+      return `<${tag} ${attrStr}></${tag}>`;
+    })
+    .join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" class="shrink-0" aria-hidden="true" focusable="false">${inner}</svg>`;
 }
 
 function escapeHtml(str: string): string {
@@ -286,7 +299,14 @@ function initQuiz(root: HTMLElement) {
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
   let searchRequestId = 0;
 
-  function setSearchError(message: string) {
+  function setSearchError(message: string, isValidationError = true) {
+    if (searchInput) {
+      if (message && isValidationError) {
+        searchInput.setAttribute('aria-invalid', 'true');
+      } else {
+        searchInput.removeAttribute('aria-invalid');
+      }
+    }
     if (!searchError) return;
     searchError.textContent = message;
     searchError.classList.toggle('hidden', !message);
@@ -340,8 +360,7 @@ function initQuiz(root: HTMLElement) {
     items.forEach((item, idx) => {
       const isSelected = idx === selectedIndex;
       item.setAttribute('aria-selected', isSelected ? 'true' : 'false');
-      item.classList.toggle('bg-blue-50', isSelected);
-      item.classList.toggle('border-blue-500', isSelected);
+      item.classList.toggle('bg-brand-subtle', isSelected);
       if (isSelected) {
         searchInput?.setAttribute('aria-activedescendant', item.id);
         item.scrollIntoView({ block: 'nearest' });
@@ -440,7 +459,7 @@ function initQuiz(root: HTMLElement) {
           <a
             href="${href}"
             id="search-result-${idx}"
-            class="group block border-b border-stone-200 p-3.5 text-left transition hover:bg-stone-50"
+            class="group block border-b border-border-subtle p-3.5 text-left transition-colors last:border-b-0 hover:bg-surface-sunken"
             data-search-result-item
             data-index="${idx}"
             role="option"
@@ -470,9 +489,16 @@ function initQuiz(root: HTMLElement) {
       .join('');
 
     searchResults.innerHTML = `
-      <div class="border-b border-stone-200 bg-stone-50 px-3.5 py-2 text-[11px] font-bold tracking-wide text-slate-500 uppercase flex items-center justify-between">
+      <div class="flex items-center justify-between border-b border-border-subtle bg-surface-sunken px-3.5 py-2 text-caption text-fg-muted">
         <span>${i18n.resultsCount(results.length)}</span>
-        <span class="text-[10px] text-slate-400 hidden sm:inline">↑↓ to navigate · Enter to view</span>
+        <span class="hidden items-center gap-1 text-caption text-fg-muted sm:inline-flex">
+          <kbd class="inline-flex h-5 min-w-5 items-center justify-center rounded-sm border border-border-subtle bg-surface-raised px-1 text-caption text-fg" aria-label="Up arrow">${iconSvg('arrow-up')}</kbd>
+          <kbd class="inline-flex h-5 min-w-5 items-center justify-center rounded-sm border border-border-subtle bg-surface-raised px-1 text-caption text-fg" aria-label="Down arrow">${iconSvg('arrow-down')}</kbd>
+          <span>to navigate</span>
+          <span aria-hidden="true">·</span>
+          <kbd class="inline-flex h-5 items-center justify-center rounded-sm border border-border-subtle bg-surface-raised px-1.5 text-caption text-fg">Enter</kbd>
+          <span>to view</span>
+        </span>
       </div>
       <div class="max-h-80 overflow-y-auto">
         ${itemsHtml}
@@ -508,7 +534,7 @@ function initQuiz(root: HTMLElement) {
           goToQuestionNumber(trimmed);
           return;
         }
-        setSearchError(i18n.indexUnavailable);
+        setSearchError(i18n.indexUnavailable, false);
         renderResults(trimmed, []);
         return;
       }
@@ -520,7 +546,7 @@ function initQuiz(root: HTMLElement) {
     } catch {
       if (requestId !== searchRequestId) return;
       setLoading(false);
-      setSearchError(i18n.indexUnavailable);
+      setSearchError(i18n.indexUnavailable, false);
       renderResults(trimmed, []);
     }
   }
