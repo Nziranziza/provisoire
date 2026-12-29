@@ -1,27 +1,25 @@
 ---
 import type { Category, Lang } from '../../lib/quiz';
-import {
-  categoryHubHref,
-  categoryLabel,
-  questionsListHref,
-} from '../../lib/quiz';
+import CategoryPicker from '../ui/CategoryPicker.astro';
 
 interface Props {
   categories: Category[];
   categoryId?: number;
   lang: Lang;
   page?: number;
+  /** Optional total question count for the "All" option. */
+  allCount?: number;
   /** Optional counts per category id for clearer labels. */
   categoryCounts?: Record<number, number>;
 }
 
-const { categories, categoryId, lang, categoryCounts } = Astro.props;
+const { categories, categoryId, lang, allCount, categoryCounts } = Astro.props;
 
-const allLabel: Record<Lang, string> = {
-  en: 'All categories',
-  fr: 'Toutes les catégories',
-  rw: 'Ibyiciro byose',
-};
+const resolvedAllCount =
+  allCount ??
+  (categoryCounts
+    ? Object.values(categoryCounts).reduce((sum, count) => sum + count, 0)
+    : undefined);
 
 const eyebrowLabel: Record<Lang, string> = {
   en: 'Rwanda provisional driving-test question bank',
@@ -33,12 +31,6 @@ const headingLabel: Record<Lang, string> = {
   en: 'Questions & Answers',
   fr: 'Questions & Réponses',
   rw: 'Ibibazo n’Ibisubizo',
-};
-
-const categoryFilterLabel: Record<Lang, string> = {
-  en: 'Category filter',
-  fr: 'Filtre de catégorie',
-  rw: 'Akayunguruzo k’icyiciro',
 };
 ---
 
@@ -59,68 +51,11 @@ const categoryFilterLabel: Record<Lang, string> = {
     </h2>
   </div>
 
-  <div class="flex items-center gap-2">
-    <!-- Category filter -->
-    <select
-      class="max-w-full rounded-full border-2 border-slate-900 bg-stone-50 px-3 py-1.5 text-xs font-bold text-slate-900"
-      aria-label={categoryFilterLabel[lang]}
-      onchange="if (this.value) window.location.assign(this.value);"
-    >
-      <option value={questionsListHref(lang, 1)} selected={!categoryId}>
-        {allLabel[lang]}
-      </option>
-      {
-        categories.map((c) => {
-          const count = categoryCounts?.[c.id];
-          const label =
-            typeof count === 'number'
-              ? `${categoryLabel(c.id, lang)} (${count})`
-              : categoryLabel(c.id, lang);
-
-          return (
-            <option
-              value={categoryHubHref(lang, c.id)}
-              selected={categoryId === c.id}
-            >
-              {label}
-            </option>
-          );
-        })
-      }
-    </select>
-
-    <noscript>
-      <nav
-        class="flex max-w-full flex-wrap gap-2"
-        aria-label={categoryFilterLabel[lang]}
-      >
-        <a
-          href={questionsListHref(lang, 1)}
-          aria-current={!categoryId ? 'page' : undefined}
-          class="rounded-full border-2 border-slate-900 bg-stone-50 px-3 py-1.5 text-xs font-bold text-slate-900"
-        >
-          {allLabel[lang]}
-        </a>
-        {
-          categories.map((c) => {
-            const count = categoryCounts?.[c.id];
-            const label =
-              typeof count === 'number'
-                ? `${categoryLabel(c.id, lang)} (${count})`
-                : categoryLabel(c.id, lang);
-
-            return (
-              <a
-                href={categoryHubHref(lang, c.id)}
-                aria-current={categoryId === c.id ? 'page' : undefined}
-                class="rounded-full border-2 border-slate-900 bg-stone-50 px-3 py-1.5 text-xs font-bold text-slate-900"
-              >
-                {label}
-              </a>
-            );
-          })
-        }
-      </nav>
-    </noscript>
-  </div>
+  <CategoryPicker
+    categories={categories}
+    categoryId={categoryId}
+    lang={lang}
+    allCount={resolvedAllCount}
+    categoryCounts={categoryCounts}
+  />
 </div>

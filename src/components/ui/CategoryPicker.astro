@@ -1,0 +1,116 @@
+---
+import type { IconName } from '../../lib/icons';
+import type { Category, Lang } from '../../lib/quiz';
+import {
+  categoryHubHref,
+  categoryLabel,
+  questionsListHref,
+} from '../../lib/quiz';
+import Icon from './Icon.astro';
+
+export interface Props {
+  categories: Category[];
+  categoryId?: number;
+  lang: Lang;
+  allCount?: number;
+  categoryCounts?: Record<number, number>;
+  /** Set aria-current="page" on the active link (false on question detail pages). */
+  markCurrent?: boolean;
+  class?: string;
+}
+
+const {
+  categories,
+  categoryId,
+  lang,
+  allCount,
+  categoryCounts,
+  markCurrent = true,
+  class: className,
+} = Astro.props;
+
+const allLabels: Record<Lang, string> = {
+  en: 'All',
+  fr: 'Toutes',
+  rw: 'Byose',
+};
+
+const filterLabels: Record<Lang, string> = {
+  en: 'Category filter',
+  fr: 'Filtre de catégorie',
+  rw: 'Akayunguruzo k’icyiciro',
+};
+
+const categoryIcon = (id: number): IconName | undefined => {
+  if (id === 1) return 'traffic';
+  if (id === 2) return 'signs';
+  return undefined;
+};
+
+const categoryActiveIconClass = (id: number): string | undefined => {
+  if (id === 1) return 'text-cat-traffic';
+  if (id === 2) return 'text-cat-signs';
+  return undefined;
+};
+
+const segmentBaseClass =
+  'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-sm px-2.5 text-body-sm font-medium whitespace-nowrap no-underline transition-colors';
+
+const isAllActive = categoryId === undefined;
+---
+
+<nav
+  aria-label={filterLabels[lang]}
+  class:list={[
+    'bg-surface-sunken inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-md p-1',
+    className,
+  ]}
+>
+  <a
+    href={questionsListHref(lang, 1)}
+    aria-current={markCurrent && isAllActive ? 'page' : undefined}
+    class:list={[
+      segmentBaseClass,
+      isAllActive
+        ? 'bg-surface-raised text-fg shadow-sm'
+        : 'text-fg-muted hover:text-fg',
+    ]}
+  >
+    <span>{allLabels[lang]}</span>
+    {
+      typeof allCount === 'number' && (
+        <span class="text-caption text-fg-muted tabular-nums">{allCount}</span>
+      )
+    }
+  </a>
+
+  {
+    categories.map((category) => {
+      const active = categoryId === category.id;
+      const count = categoryCounts?.[category.id];
+      const icon = categoryIcon(category.id);
+      const activeIconClass = active
+        ? categoryActiveIconClass(category.id)
+        : undefined;
+
+      return (
+        <a
+          href={categoryHubHref(lang, category.id)}
+          aria-current={markCurrent && active ? 'page' : undefined}
+          class:list={[
+            segmentBaseClass,
+            active
+              ? 'bg-surface-raised text-fg shadow-sm'
+              : 'text-fg-muted hover:text-fg',
+          ]}
+        >
+          {icon && <Icon name={icon} size="sm" class={activeIconClass} />}
+          <span>{categoryLabel(category.id, lang)}</span>
+          {typeof count === 'number' && (
+            <span class="text-caption text-fg-muted tabular-nums">{count}</span>
+          )}
+        </a>
+      );
+    })
+  }
+</nav>
