@@ -1,0 +1,71 @@
+---
+import { getHeaderContent, getLocalizedPath } from '../../lib/header-content';
+import { LOCALES, type Lang } from '../../lib/quiz';
+
+export interface Props {
+  lang?: Lang;
+  alternates?: Partial<Record<Lang, string>>;
+  size?: 'sm' | 'md';
+  ariaLabel?: string;
+  class?: string;
+}
+
+const {
+  lang = 'rw',
+  alternates,
+  size = 'md',
+  ariaLabel,
+  class: className,
+} = Astro.props;
+
+const t = getHeaderContent(lang);
+const pathname = Astro.url.pathname;
+const search = Astro.url.search;
+
+const LOCALE_META: Record<Lang, { label: string; name: string }> = {
+  rw: { label: 'RW', name: 'Ikinyarwanda' },
+  en: { label: 'EN', name: 'English' },
+  fr: { label: 'FR', name: 'Français' },
+};
+
+const sizeClass = size === 'sm' ? 'h-7 px-2' : 'h-9 px-2.5';
+const segmentBaseClass = `inline-flex ${sizeClass} shrink-0 items-center justify-center rounded-sm text-caption font-semibold whitespace-nowrap no-underline transition-colors`;
+---
+
+<div
+  role="group"
+  aria-label={ariaLabel ?? t.languageSelector}
+  class:list={[
+    'bg-surface-sunken inline-flex max-w-full flex-wrap items-center gap-1 rounded-md p-1',
+    className,
+  ]}
+>
+  {
+    LOCALES.map((code) => {
+      const active = lang === code;
+      const { label, name } = LOCALE_META[code];
+      const href =
+        alternates?.[code] ?? getLocalizedPath(code, pathname, search);
+
+      return (
+        <a
+          href={href}
+          hreflang={code}
+          lang={code}
+          aria-label={name}
+          title={name}
+          aria-current={active ? 'true' : undefined}
+          data-lang-switch={code}
+          class:list={[
+            segmentBaseClass,
+            active
+              ? 'bg-surface-raised text-fg shadow-sm'
+              : 'text-fg-muted hover:text-fg',
+          ]}
+        >
+          <span aria-hidden="true">{label}</span>
+        </a>
+      );
+    })
+  }
+</div>
