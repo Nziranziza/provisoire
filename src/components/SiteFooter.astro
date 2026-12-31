@@ -1,9 +1,10 @@
 ---
 import type { Lang } from '../lib/quiz';
-import { categoryHubHref, questionsListHref } from '../lib/quiz';
+import { LOCALES, categoryHubHref, questionsListHref } from '../lib/quiz';
 import { getFooterContent } from '../lib/footer-content';
 import { getLocalizedPath } from '../lib/header-content';
 import { signsIndexHref } from '../lib/signs';
+import LanguageSwitcher from './ui/LanguageSwitcher.astro';
 
 interface Props {
   lang?: Lang;
@@ -16,11 +17,9 @@ const t = getFooterContent(lang);
 const pathname = Astro.url.pathname;
 const search = Astro.url.search;
 
-const locales: { code: Lang; label: string }[] = [
-  { code: 'rw', label: 'RW' },
-  { code: 'en', label: 'EN' },
-  { code: 'fr', label: 'FR' },
-];
+const alternates = Object.fromEntries(
+  LOCALES.map((code) => [code, getLocalizedPath(code, pathname, search)]),
+) as Record<Lang, string>;
 
 const cleanPath = pathname.replace(/\.html$/, '').replace(/\/index$/, '');
 
@@ -182,35 +181,12 @@ const navLinks = [
         </button>
 
         <!-- Language selector -->
-        <div
-          class="inline-flex min-h-[36px] overflow-hidden rounded-full border-2 border-slate-900 shadow-2xs"
-          role="group"
-          aria-label={t.languageSelector}
-        >
-          {
-            locales.map(({ code, label }) => {
-              const active = lang === code;
-              const targetHref = getLocalizedPath(code, pathname, search);
-
-              return (
-                <a
-                  href={targetHref}
-                  hreflang={code}
-                  data-lang-switch={code}
-                  aria-current={active ? 'page' : undefined}
-                  class:list={[
-                    'inline-flex items-center justify-center border-r-2 border-slate-900 px-3 py-1.5 text-xs font-bold tracking-wide transition last:border-r-0',
-                    active
-                      ? 'bg-blue-700 font-extrabold text-white'
-                      : 'bg-stone-50 font-bold text-slate-900 hover:bg-stone-200',
-                  ]}
-                >
-                  {label}
-                </a>
-              );
-            })
-          }
-        </div>
+        <LanguageSwitcher
+          lang={lang}
+          alternates={alternates}
+          size="sm"
+          ariaLabel={t.languageSelector}
+        />
 
         <!-- Back to Top button -->
         <button

@@ -1,8 +1,9 @@
 ---
 import type { Lang } from '../lib/quiz';
-import { categoryHubHref } from '../lib/quiz';
+import { LOCALES, categoryHubHref } from '../lib/quiz';
 import { getHeaderContent, getLocalizedPath } from '../lib/header-content';
 import HeaderInstallButton from './HeaderInstallButton.astro';
+import LanguageSwitcher from './ui/LanguageSwitcher.astro';
 
 interface Props {
   lang?: Lang;
@@ -87,11 +88,9 @@ const navItems = [
   },
 ];
 
-const locales: { code: Lang; label: string; name: string }[] = [
-  { code: 'rw', label: 'RW', name: 'Kinyarwanda' },
-  { code: 'en', label: 'EN', name: 'English' },
-  { code: 'fr', label: 'FR', name: 'Français' },
-];
+const alternates = Object.fromEntries(
+  LOCALES.map((code) => [code, getLocalizedPath(code, pathname, search)]),
+) as Record<Lang, string>;
 ---
 
 <a
@@ -167,32 +166,7 @@ const locales: { code: Lang; label: string; name: string }[] = [
             data-desktop-only
           >
             <HeaderInstallButton lang={lang} compact={true} />
-            <div
-              class="inline-flex min-h-[36px] overflow-hidden rounded-full border-2 border-slate-900 shadow-2xs"
-              role="group"
-              aria-label={t.languageSelector}
-            >
-              {locales.map(({ code, label }) => {
-                const active = lang === code;
-                const targetHref = getLocalizedPath(code, pathname, search);
-                return (
-                  <a
-                    href={targetHref}
-                    hreflang={code}
-                    data-lang-switch={code}
-                    aria-current={active ? 'page' : undefined}
-                    class:list={[
-                      'inline-flex items-center justify-center border-r-2 border-slate-900 px-2 py-1 text-xs font-bold tracking-wide transition last:border-r-0 focus-visible:outline-hidden sm:px-2.5',
-                      active
-                        ? 'bg-blue-700 font-extrabold text-white'
-                        : 'bg-stone-50 font-bold text-slate-900 hover:bg-stone-200',
-                    ]}
-                  >
-                    {label}
-                  </a>
-                );
-              })}
-            </div>
+            <LanguageSwitcher lang={lang} alternates={alternates} size="sm" />
           </div>
           <button
             type="button"
@@ -306,32 +280,7 @@ const locales: { code: Lang; label: string; name: string }[] = [
             data-desktop-only
           >
             <HeaderInstallButton lang={lang} compact={true} />
-            <div
-              class="inline-flex min-h-[36px] overflow-hidden rounded-full border-2 border-slate-900 shadow-2xs"
-              role="group"
-              aria-label={t.languageSelector}
-            >
-              {locales.map(({ code, label }) => {
-                const active = lang === code;
-                const targetHref = getLocalizedPath(code, pathname, search);
-                return (
-                  <a
-                    href={targetHref}
-                    hreflang={code}
-                    data-lang-switch={code}
-                    aria-current={active ? 'page' : undefined}
-                    class:list={[
-                      'inline-flex items-center justify-center border-r-2 border-slate-900 px-2 py-1 text-xs font-bold tracking-wide transition last:border-r-0 focus-visible:outline-hidden sm:px-2.5',
-                      active
-                        ? 'bg-blue-700 font-extrabold text-white'
-                        : 'bg-stone-50 font-bold text-slate-900 hover:bg-stone-200',
-                    ]}
-                  >
-                    {label}
-                  </a>
-                );
-              })}
-            </div>
+            <LanguageSwitcher lang={lang} alternates={alternates} size="sm" />
           </div>
           <button
             type="button"
@@ -447,32 +396,7 @@ const locales: { code: Lang; label: string; name: string }[] = [
             data-desktop-only
           >
             <HeaderInstallButton lang={lang} compact={true} />
-            <div
-              class="inline-flex min-h-[36px] overflow-hidden rounded-full border-2 border-slate-900 shadow-2xs"
-              role="group"
-              aria-label={t.languageSelector}
-            >
-              {locales.map(({ code, label }) => {
-                const active = lang === code;
-                const targetHref = getLocalizedPath(code, pathname, search);
-                return (
-                  <a
-                    href={targetHref}
-                    hreflang={code}
-                    data-lang-switch={code}
-                    aria-current={active ? 'page' : undefined}
-                    class:list={[
-                      'inline-flex items-center justify-center border-r-2 border-slate-900 px-2 py-1 text-xs font-bold tracking-wide transition last:border-r-0 focus-visible:outline-hidden sm:px-2.5',
-                      active
-                        ? 'bg-blue-700 font-extrabold text-white'
-                        : 'bg-stone-50 font-bold text-slate-900 hover:bg-stone-200',
-                    ]}
-                  >
-                    {label}
-                  </a>
-                );
-              })}
-            </div>
+            <LanguageSwitcher lang={lang} alternates={alternates} size="sm" />
           </div>
           <button
             type="button"
@@ -624,36 +548,13 @@ const locales: { code: Lang; label: string; name: string }[] = [
         <HeaderInstallButton lang={lang} variant="mobile-card" />
 
         <!-- Language Switcher in Mobile Dropdown -->
-        <div class="rounded-2xl border-2 border-stone-200 bg-stone-50 p-2.5">
-          <div class="mb-2 px-1 text-[11px] font-bold text-slate-600">
+        <div
+          class="border-border-subtle bg-surface-raised flex items-center justify-between gap-3 rounded-lg border p-3"
+        >
+          <span class="text-body-sm text-fg-muted font-medium">
             {t.languageSelector}
-          </div>
-          <div class="grid grid-cols-3 gap-1.5">
-            {
-              locales.map(({ code, label, name }) => {
-                const active = lang === code;
-                const targetHref = getLocalizedPath(code, pathname, search);
-
-                return (
-                  <a
-                    href={targetHref}
-                    hreflang={code}
-                    data-lang-switch={code}
-                    aria-current={active ? 'page' : undefined}
-                    class:list={[
-                      'flex min-h-[38px] flex-col items-center justify-center rounded-xl px-2 py-1 text-center transition active:scale-95',
-                      active
-                        ? 'border-2 border-slate-900 bg-blue-700 font-black text-white shadow-2xs'
-                        : 'border border-stone-200 bg-white font-bold text-slate-800 hover:border-slate-900 hover:bg-stone-100',
-                    ]}
-                  >
-                    <span class="text-xs font-black">{label}</span>
-                    <span class="text-[9px] opacity-80">{name}</span>
-                  </a>
-                );
-              })
-            }
-          </div>
+          </span>
+          <LanguageSwitcher lang={lang} alternates={alternates} size="md" />
         </div>
       </div>
     </div>
