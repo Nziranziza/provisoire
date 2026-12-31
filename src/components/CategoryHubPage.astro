@@ -2,7 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import QuestionCard from './quiz/QuestionCard.astro';
 import QuizPagination from './quiz/QuizPagination.astro';
-import type { Lang, Question } from '../lib/quiz';
+import CategoryPicker from './ui/CategoryPicker.astro';
+import type { Category, Lang, Question } from '../lib/quiz';
 import {
   PAGE_SIZE,
   categoryHubHref,
@@ -37,6 +38,7 @@ const content = getCategoryContent(lang, categorySlug);
 const categoryId = content.categoryId;
 
 const bankQuestions = questionBank.questions as Question[];
+const categories = questionBank.categories as Category[];
 const categoryQuestions = bankQuestions.filter(
   (q) => q.category_id === categoryId,
 );
@@ -175,12 +177,12 @@ const jsonLd: Record<string, unknown>[] = [
   <main id="main-content" class="min-h-screen bg-stone-100 px-4 py-6 sm:py-8">
     <div class="mx-auto max-w-3xl">
       <!-- Breadcrumbs & Category Switcher Bar -->
-      <nav
+      <div
         class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-3.5 shadow-2xs sm:p-4"
-        aria-label="Breadcrumb navigation"
       >
-        <div
+        <nav
           class="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-600 sm:text-sm"
+          aria-label="Breadcrumb navigation"
         >
           <a href={`/${lang}`} class="text-blue-700 transition hover:underline">
             {homeLabels[lang]}
@@ -194,39 +196,20 @@ const jsonLd: Record<string, unknown>[] = [
           </a>
           <span class="text-stone-300">/</span>
           <span class="font-bold text-slate-900">{content.categoryName}</span>
-        </div>
+        </nav>
 
-        <div class="flex items-center gap-2">
-          <!-- Category Selector Dropdown -->
-          <select
-            class="rounded-full border-2 border-slate-900 bg-stone-50 px-3 py-1.5 text-xs font-bold text-slate-900"
-            aria-label="Category Switcher"
-            onchange="const href = this.selectedOptions[0]?.dataset?.href; if (href) window.location.assign(href);"
-          >
-            <option value="all" data-href={questionsListHref(lang, 1)}>
-              {bankLabels[lang]} (198)
-            </option>
-            <option
-              value="traffic-rules"
-              data-href={categoryHubHref(lang, 'traffic-rules')}
-              selected={categorySlug === 'traffic-rules'}
-            >
-              {categorySlug === 'traffic-rules' ? '✓ ' : ''}
-              {trafficRulesContent.categoryName} (
-              {trafficRulesContent.stats.questionCount})
-            </option>
-            <option
-              value="road-signs"
-              data-href={categoryHubHref(lang, 'road-signs')}
-              selected={categorySlug === 'road-signs'}
-            >
-              {categorySlug === 'road-signs' ? '✓ ' : ''}
-              {roadSignsContent.categoryName} (
-              {roadSignsContent.stats.questionCount})
-            </option>
-          </select>
-        </div>
-      </nav>
+        <CategoryPicker
+          categories={categories}
+          categoryId={categoryId}
+          lang={lang}
+          allCount={bankQuestions.length}
+          categoryCounts={{
+            [trafficRulesContent.categoryId]:
+              trafficRulesContent.stats.questionCount,
+            [roadSignsContent.categoryId]: roadSignsContent.stats.questionCount,
+          }}
+        />
+      </div>
 
       <!-- Category Hero Section -->
       <section

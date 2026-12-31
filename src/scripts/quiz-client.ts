@@ -263,9 +263,6 @@ function initQuiz(root: HTMLElement) {
   if (root.dataset.quizInitialized === 'true') return;
   root.dataset.quizInitialized = 'true';
 
-  const categorySelect = root.querySelector<HTMLSelectElement>(
-    '[data-category-select]',
-  );
   const searchForm = root.querySelector<HTMLFormElement>(
     '[data-question-search]',
   );
@@ -721,13 +718,6 @@ function initQuiz(root: HTMLElement) {
     window.location.replace(`/${lang}/questions/page/${legacyPage}`);
     return;
   }
-
-  categorySelect?.addEventListener('change', () => {
-    const href = categorySelect.selectedOptions[0]?.dataset.href;
-    if (href) {
-      window.location.assign(href);
-    }
-  });
 
   searchForm?.addEventListener('submit', (event) => {
     event.preventDefault();
